@@ -37,11 +37,11 @@ const Sync = (() => {
       try {
         for (let tries = 0; tries < 3; tries++) {
           const base = JSON.parse(localStorage.getItem(BK) || 'null'), rev = Number(localStorage.getItem(RK) || 0);
-          const req = { action: 'sync', code: ses.code, token: ses.token };
+          const req = { action: 'sync', code: ses.code, token: ses.token, tid: ses.tid };
           const got = await Auth.call({ ...req, rev });
-          if (got.logout) return Auth.out(got.error);
+          if (got.logout) return Auth.out(got.error, got.removed);
           if (!got.ok) return show(got.error);
-          const theirs = got.data ? JSON.parse(got.data) : base;
+          const theirs = got.data ? clean(JSON.parse(got.data)) : base;
           const next = theirs ? merge(base || fresh(), S, theirs) : S;
           const incoming = !eq(next, S);
           if (incoming && typing()) return later(5000);   // do not redraw under someone's fingers
@@ -55,7 +55,7 @@ const Sync = (() => {
             const put = await Auth.call({ ...req, rev: got.rev, data: snap });
             if (put.conflict) continue;                   // another phone saved first: merge again
             if (!put.ok) return put.logout ? Auth.out(put.error) : show(put.error);
-            newRev = put.rev;
+            newRev = put.stale ? -1 : put.rev;
           }
           localStorage.setItem(BK, snap); localStorage.setItem(RK, newRev);
           return show('Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));

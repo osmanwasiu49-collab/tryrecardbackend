@@ -1,8 +1,8 @@
 /* Recard service worker: makes the app work offline after the first visit.
    Bump CACHE when you add or change files other than index.html. */
-const CACHE = 'recard-app-v5';
-const ROOT = new URL('./', self.location).href;
-const CORE = ['./', 'manifest.json', 'config.js', 'auth.js', 'sync.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
+const CACHE = 'recard-app-v8';
+const ROOT = new URL('app.html', self.location).href;
+const CORE = ['app.html', 'manifest.json', 'config.js', 'auth.js', 'sync.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 
 /* A redirected response cannot be used for a page navigation, so rebuild it. */
@@ -69,6 +69,6 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (r.mode === 'navigate') { e.respondWith(shell(e)); return; }
+  if (r.mode === 'navigate') { if (u.pathname === new URL(ROOT).pathname) e.respondWith(shell(e)); return; }
   if (u.origin === self.location.origin || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') e.respondWith(swr(e));
 });
